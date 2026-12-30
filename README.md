@@ -1,6 +1,5 @@
-Jayant Knowledge Engine
-========================
-A local-first AI knowledge and research engine powered by RAG, Ollama, Qwen, and self-learning capabilities — connecting Software Engineering, Artificial Intelligence, and Psychology through multi-agent intelligence.
+# Jayant Knowledge Engine (NEXUS) 🚀
+## A local-first AI knowledge and research engine powered by RAG, Ollama, Qwen, and self-learning capabilities — connecting Software Engineering, Artificial Intelligence, and Psychology through multi-agent intelligence.
 
 ## 🚀 Quick Start
 
@@ -38,11 +37,8 @@ the app process stops and must be indexed again.
 
 Each answer has a small source note:
 
-- **LLM + RAG** means relevant documents contain enough information to answer
-  the question and were provided to Qwen as context.
-- **LLM only** means retrieval found no relevant documents, or Qwen determined
-  that related documents do not actually answer the question. Qwen then answers
-  from its general knowledge.
+- **LLM + RAG** → See [[RAG Verification](architecture/rag_verification.md)](#why-this-verification-flow) for details on when this occurs
+- **LLM only** → See [[RAG Verification](architecture/rag_verification.md)](#step-4-mode-selection--answer-generation-) for fallback behavior
 
 Retrieval first filters by cosine distance (`RAG_MAX_DISTANCE` in
 `config/settings.py`), then checks whether the remaining context answers the
@@ -89,7 +85,7 @@ Upload any additional documents you want indexed alongside the seed knowledge:
 ```
 NEXUS/
 ├── core/
-│   ├── agent.py          # Retrieval and Ollama response generation
+│   ├── agent.py          # Multi-agent orchestration with RAG
 │   └── document_store.py # In-memory vector collections with auto-load
 ├── config/
 │   └── settings.py       # Model and document-processing settings
@@ -114,7 +110,7 @@ Edit `config/settings.py` to customize:
 
 The seed knowledge is loaded automatically when the application starts. You can also add custom collections by extending the KnowledgeStore class in `core/document_store.py`.
 
-## 🔍 How It Works
+## 🔍 How It Works (See [[Detailed Documentation](docs/architecture/agent_architecture.md)](#complete-request-flow-diagram) for step-by-step flow diagram)
 
 1. **Startup**: When the app launches, seed knowledge files are automatically parsed and chunked
 2. **Indexing**: Documents are converted to vector embeddings using all-MiniLM-L6-v2
@@ -122,7 +118,7 @@ The seed knowledge is loaded automatically when the application starts. You can 
 4. **Query**: Relevant seed/uploaded chunks are passed to Qwen; if none meet
    the relevance threshold, Qwen answers without RAG context.
 
-## 🧪 Testing the System
+## 🧪 Testing the System (For detailed architecture flow, see [[Agent Architecture](docs/architecture/agent_architecture.md)](#complete-request-flow-diagram))
 
 ```bash
 # Quick test - verify seed knowledge is loaded
@@ -137,3 +133,38 @@ Then in the UI:
 2. Upload additional documents (optional)
 3. Ask a question like "What are neural network activation functions?" or "Explain growth mindset"
 4. Get responses based on both seed knowledge and any uploaded documents
+
+---
+
+## 📖 Detailed Documentation (Hyperlinked)
+
+### 🔗 Agent Architecture & Multi-Agent Design
+- **[Agent Architecture Explained](docs/architecture/agent_architecture.md)** → Overview of 3 agent types (RetrievalAgent, GenerationAgent, NEXUSAgent), custom multi-agent pattern design with full diagrams showing agent interactions and communication flow.
+
+- **[Complete Request Flow](docs/architecture/complete_request_flow.md)** → Detailed sequence diagram with all steps explained: how user queries flow through RetrievalAgent → distance filtering → LLM verification → answer generation with source attribution.
+
+### 🔗 RAG Verification Process (Prevents Hallucinations)
+- **[RAG Verification Explained](docs/architecture/rag_verification.md)** → The 3-step verification flow (retrieve → filter by distance → verify context sufficiency) with detailed LLM prompt analysis, safety mechanisms to prevent hallucinations, and trade-offs explained. Each step includes code examples and mermaid diagrams showing YES vs NO decision paths.
+
+---
+
+## 🌟 Features (Learn More via Hyperlinks)
+
+- ✅ **Multi-Agent Architecture** [→ Learn more](docs/architecture/agent_architecture.md#three-agent-types) – Orchestrates retrieval, filtering, verification, and generation separately
+- ✅ **Prevents Hallucinations** [→ How it works](docs/architecture/rag_verification.md#why-this-verification-flow) – Automatic RAG verification ensures answers are grounded in your knowledge base
+- ✅ **Flexible Collections** [→ Architecture overview](docs/architecture/agent_architecture.md#high-level-overview) – Pre-loaded seed knowledge + custom uploads
+- ✅ **Source Attribution** [→ See examples](docs/architecture/rag_verification.md#step-4-mode-selection--answer-generation-) – Each answer shows whether it came from retrieved docs or general knowledge
+
+---
+
+## 🔗 Related Documentation Links
+
+| Topic | Link |
+|-------|------|
+| Multi-agent system design | [[Agent Architecture](docs/architecture/agent_architecture.md)](architecture/agent_architecture.md) |
+| Complete request flow | [[Complete Request Flow](docs/architecture/complete_request_flow.md)](architecture/complete_request_flow.md) |
+| RAG verification process | [[RAG Verification](docs/architecture/rag_verification.md)](architecture/rag_verification.md) |
+
+---
+
+**Compact guide above → Click hyperlinks for full Mermaid diagrams, code examples, and detailed explanations**

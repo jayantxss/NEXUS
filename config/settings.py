@@ -5,6 +5,9 @@ import os
 OLLAMA_HOST = "http://localhost:11434"
 OLLAMA_MODEL = "qwen3.5:latest"  # Updated to match installed model
 
+# RAG Verification - Set to "true" or "1" to disable verification on cloud deployments
+DISABLE_RAG_VERIFICATION = os.getenv("DISABLE_RAG_VERIFICATION", "").lower() in ("true", "1", "yes")
+
 # ChromaDB Settings
 CHROMADB_PATH = "./data/chroma"
 CHROMADB_COLLECTION_TIMEOUT = 5
